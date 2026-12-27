@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VILGAX TEEN PATTI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle,#17543b,#06150f);color:#f5d88b;font-family:Georgia;text-align:center;padding:25px 15px}
+h1{font-size:35px;letter-spacing:4px}
+.sub{letter-spacing:5px}
+.box{max-width:420px;margin:25px auto;padding:22px;border:1px solid #c5a252;border-radius:18px;background:#10291f}
+input,button{width:100%;padding:15px;margin:10px 0;border-radius:10px;font-size:16px}
+input{background:#06150f;color:white;border:1px solid #c5a252}
+button{background:linear-gradient(120deg,#f5dc96,#b18132);font-weight:bold;border:0;color:#18251a}
+.secondary{background:#173d2c;color:#f5d88b;border:1px solid #c5a252}
+#game{display:none}
+#players{line-height:2}
+</style>
+</head>
+<body>
+<h1>VILGAX</h1>
+<div class="sub">TEEN PATTI</div>
+
+<div class="box">
+<h2>WELCOME</h2>
+<p>VICKY × NABBU</p>
+<p>🪙 10,000 Virtual Coins</p>
+<input id="name" placeholder="Enter your player name" value="Vicky">
+<button onclick="createRoom()">CREATE ROOM</button>
+<input id="code" placeholder="Enter 6-digit room ID">
+<button class="secondary" onclick="joinRoom()">JOIN ROOM</button>
+</div>
+
+<div class="box" id="game">
+<h2 id="roomTitle">PRIVATE ROOM</h2>
+<h3 id="roomCode"></h3>
+<h3>PLAYERS</h3>
+<div id="players">Waiting...</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();
+let currentRoom="";
+
+function createRoom(){
+const name=document.getElementById("name").value.trim()||"Vicky";
+socket.emit("createRoom",name,result=>{
+if(!result.success)return alert("Room creation failed");
+showRoom(result.code);
+});
+}
+
+function joinRoom(){
+const name=document.getElementById("name").value.trim()||"Nabbu";
+const code=document.getElementById("code").value.trim();
+if(!/^\d{6}$/.test(code))return alert("Enter valid room ID");
+socket.emit("joinRoom",{code,name},result=>{
+if(!result.success)return alert(result.message);
+showRoom(code);
+});
+}
+
+function showRoom(code){
+currentRoom=code;
+document.getElementById("game").style.display="block";
+document.getElementById("roomCode").innerText="ROOM ID: "+code;
+}
+
+socket.on("roomUpdate",players=>{
+document.getElementById("players").innerHTML=players.map(p=>
+"<div>👤 "+escapeHTML(p.name)+"</div>"
+).join("");
+});
+
+function escapeHTML(text){
+return String(text).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>

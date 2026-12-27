@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VILGAX TEEN PATTI</string>
+    <string name="title_activity_main">VILGAX TEEN PATTI</string>
+    <string name="package_name">com.vilgax.teenpatti</string>
+    <string name="custom_url_scheme">com.vilgax.teenpatti</string>
+</resources>
